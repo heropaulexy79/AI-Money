@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { getRegistrationByAccessToken, logFunnelEvent } from "@/lib/db";
+import { verifySignedAccessToken } from "@/lib/token";
 
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("token")?.trim() || "";
@@ -13,7 +14,11 @@ export async function GET(request: NextRequest) {
   }
 
   const registration = getRegistrationByAccessToken(token);
-  if (!registration) {
+  const signedPayload = !registration ? verifySignedAccessToken(token) : null;
+  const paymentReference =
+    registration?.payment_reference || signedPayload?.ref;
+
+  if (!paymentReference) {
     return NextResponse.json(
       { error: "Invalid or unauthorized download token." },
       { status: 403 }
@@ -22,7 +27,7 @@ export async function GET(request: NextRequest) {
 
   logFunnelEvent({
     eventName: "ebook_download_requested",
-    reference: registration.payment_reference,
+    reference: paymentReference,
   });
 
   const externalUrl = process.env.EBOOK_DOWNLOAD_URL?.trim();

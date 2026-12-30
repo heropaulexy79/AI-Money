@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
   createRegistration,
@@ -14,6 +13,7 @@ import {
   isValidVerifiedPaystackData,
   verifyPaystackTransaction,
 } from "@/lib/paystack";
+import { createSignedAccessToken } from "@/lib/token";
 import { validateRegistrationInput } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
@@ -96,7 +96,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const accessToken = crypto.randomBytes(24).toString("hex");
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
+      request.nextUrl.origin;
+
+    const provisionalToken = createSignedAccessToken({
+      ref: payment.reference,
+      fullName: validation.data.fullName,
+      email: validation.data.email,
+      emailStatus: "sent",
+    });
+
+    const emailResult = await sendPlaybookEmail({
+      to: validation.data.email,
+      fullName: validation.data.fullName,
+      paymentReference: payment.reference,
+      accessToken: provisionalToken,
+      siteUrl,
+    });
+
+    const accessToken = createSignedAccessToken({
+      ref: payment.reference,
+      fullName: validation.data.fullName,
+      email: validation.data.email,
+      emailStatus: emailResult.status,
+    });
+
     const registration = createRegistration({
       paymentReference: payment.reference,
       transactionId: payment.transaction_id,
@@ -105,18 +130,6 @@ export async function POST(request: NextRequest) {
       whatsappPhone: validation.data.whatsappPhone,
       consentAccepted: validation.data.consentAccepted,
       accessToken,
-    });
-
-    const siteUrl =
-      process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
-      request.nextUrl.origin;
-
-    const emailResult = await sendPlaybookEmail({
-      to: registration.email,
-      fullName: registration.full_name,
-      paymentReference: payment.reference,
-      accessToken: registration.access_token,
-      siteUrl,
     });
 
     updateRegistrationEmailStatus(registration.access_token, emailResult.status);

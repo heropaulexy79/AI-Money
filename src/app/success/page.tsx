@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { WhatsAppCtaButton } from "@/components/WhatsAppCtaButton";
 import { getRegistrationByAccessToken } from "@/lib/db";
+import { verifySignedAccessToken } from "@/lib/token";
 
 interface SuccessPageProps {
   searchParams: Promise<{ token?: string }>;
@@ -24,7 +25,26 @@ export default function SuccessPage({ searchParams }: SuccessPageProps) {
 async function SuccessPageContent({ searchParams }: SuccessPageProps) {
   const { token: rawToken } = await searchParams;
   const token = rawToken?.trim() || "";
-  const registration = token ? getRegistrationByAccessToken(token) : undefined;
+  const dbRegistration = token ? getRegistrationByAccessToken(token) : undefined;
+  const signedPayload = !dbRegistration && token ? verifySignedAccessToken(token) : null;
+
+  const registration = dbRegistration
+    ? {
+        fullName: dbRegistration.full_name,
+        email: dbRegistration.email,
+        paymentReference: dbRegistration.payment_reference,
+        emailStatus: dbRegistration.email_status,
+        accessToken: dbRegistration.access_token,
+      }
+    : signedPayload
+      ? {
+          fullName: signedPayload.fullName,
+          email: signedPayload.email,
+          paymentReference: signedPayload.ref,
+          emailStatus: signedPayload.emailStatus,
+          accessToken: token,
+        }
+      : null;
 
   if (!registration) {
     return (
@@ -50,7 +70,7 @@ async function SuccessPageContent({ searchParams }: SuccessPageProps) {
 
   const whatsappInviteUrl = process.env.WHATSAPP_GROUP_INVITE_URL?.trim() || "";
   const hasEbookDownload = Boolean(process.env.EBOOK_DOWNLOAD_URL?.trim());
-  const emailSent = registration.email_status === "sent";
+  const emailSent = registration.emailStatus === "sent";
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,rgba(255,197,47,0.14),transparent_55%),#061329] px-4 py-12 text-white">
@@ -81,7 +101,7 @@ async function SuccessPageContent({ searchParams }: SuccessPageProps) {
 
         <p className="mt-3 text-center text-sm leading-relaxed text-[#B8C2D1] sm:text-base">
           Your registration is complete,{" "}
-          <span className="font-bold text-white">{registration.full_name}</span>
+          <span className="font-bold text-white">{registration.fullName}</span>
           .{" "}
           {emailSent
             ? `We have sent your AI Money Playbook to ${registration.email}.`
@@ -93,7 +113,7 @@ async function SuccessPageContent({ searchParams }: SuccessPageProps) {
           <div className="flex items-center justify-between py-1">
             <span className="text-[#B8C2D1]">Registered Name</span>
             <span className="font-semibold text-white">
-              {registration.full_name}
+              {registration.fullName}
             </span>
           </div>
           <div className="flex items-center justify-between py-1">
@@ -105,7 +125,7 @@ async function SuccessPageContent({ searchParams }: SuccessPageProps) {
           <div className="flex items-center justify-between py-1">
             <span className="text-[#B8C2D1]">Payment Ref</span>
             <span className="font-mono text-xs text-[#FFC52F]">
-              {registration.payment_reference}
+              {registration.paymentReference}
             </span>
           </div>
         </div>
@@ -115,7 +135,7 @@ async function SuccessPageContent({ searchParams }: SuccessPageProps) {
           {hasEbookDownload ? (
             <a
               href={`/api/ebook/download?token=${encodeURIComponent(
-                registration.access_token
+                registration.accessToken
               )}`}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FFC52F] px-7 py-4 font-display text-lg font-bold uppercase tracking-wider text-[#061329] shadow-[0_14px_34px_-10px_rgba(255,197,47,0.5)] transition hover:bg-[#FFA51F]"
             >
@@ -126,7 +146,7 @@ async function SuccessPageContent({ searchParams }: SuccessPageProps) {
           {whatsappInviteUrl ? (
             <WhatsAppCtaButton
               inviteUrl={whatsappInviteUrl}
-              reference={registration.payment_reference}
+              reference={registration.paymentReference}
             />
           ) : (
             <div className="rounded-2xl border border-[#FFC52F]/35 bg-[#061329] p-5 text-center">

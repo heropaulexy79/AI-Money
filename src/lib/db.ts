@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 export type PaymentStatus = "initialized" | "verified" | "failed" | "abandoned";
@@ -44,11 +45,27 @@ function getDbPath(): string {
     return customPath;
   }
 
-  const dataDir = path.join(process.cwd(), "data");
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+  const isServerless = Boolean(
+    process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+  );
+
+  if (!isServerless) {
+    try {
+      const dataDir = path.join(process.cwd(), "data");
+      if (!fs.existsSync(dataDir)) {
+        fs.mkdirSync(dataDir, { recursive: true });
+      }
+      return path.join(dataDir, "funnel.db");
+    } catch {
+      // Fall through to writable temp directory on read-only filesystems
+    }
   }
-  return path.join(dataDir, "funnel.db");
+
+  const tmpDir = path.join(os.tmpdir(), "never-broke-data");
+  if (!fs.existsSync(tmpDir)) {
+    fs.mkdirSync(tmpDir, { recursive: true });
+  }
+  return path.join(tmpDir, "funnel.db");
 }
 
 export function getDb(): DatabaseSync {
