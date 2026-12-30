@@ -17,8 +17,8 @@
   --color-gold-400: #ffc52f;
   --color-amber-500: #ffa51f;
   --color-ink-muted: #b8c2d1;
-  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -33,6 +33,10 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
 }
 
 @keyframes heroFloat {

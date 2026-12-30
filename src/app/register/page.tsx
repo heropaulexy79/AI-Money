@@ -81,12 +81,13 @@ async function RegisterPageContent({ searchParams }: RegisterPageProps) {
           Payment Verified (₦3,000)
         </div>
 
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+        <h1 className="font-display mt-4 text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl">
           YOU&apos;RE ONE STEP AWAY!
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[#B8C2D1] sm:text-base">
-          Your payment has been received. Complete your details below to join
-          the AI Money Playbook community.
+          Your ₦3,000 payment has been verified. Complete your details below to
+          receive your AI Money Playbook by email and unlock the WhatsApp
+          community.
         </p>
 
         <RegistrationForm

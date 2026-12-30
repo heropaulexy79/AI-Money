@@ -1,20 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Sans, Oswald } from "next/font/google";
 import Script from "next/script";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/constants";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const oswald = Oswald({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-plus-jakarta",
+  weight: ["500", "600", "700"],
+  variable: "--font-oswald",
+  display: "swap",
+});
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
 
 export const viewport: Viewport = {
-  themeColor: "#061329",
+  themeColor: "#05070D",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -56,8 +63,8 @@ export default function RootLayout({
   const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
 
   return (
-    <html lang="en" className={`${plusJakarta.variable} h-full`}>
-      <body className="min-h-full bg-[#061329] font-sans text-white antialiased selection:bg-[#FFC52F] selection:text-[#061329]">
+    <html lang="en" className={`${oswald.variable} ${dmSans.variable} h-full`}>
+      <body className="min-h-full bg-[#05070D] font-sans text-white antialiased selection:bg-[#FFC52F] selection:text-[#061329]">
         {children}
 
         {ga4Id ? (

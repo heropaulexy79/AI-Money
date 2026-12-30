@@ -28,6 +28,7 @@ export interface RegistrationRecord {
   whatsapp_phone: string;
   consent_accepted: number;
   access_token: string;
+  email_status: string;
   created_at: string;
 }
 
@@ -85,6 +86,7 @@ export function getDb(): DatabaseSync {
       whatsapp_phone TEXT NOT NULL,
       consent_accepted INTEGER NOT NULL DEFAULT 1,
       access_token TEXT UNIQUE NOT NULL,
+      email_status TEXT NOT NULL DEFAULT 'pending',
       created_at TEXT NOT NULL
     );
 
@@ -96,6 +98,16 @@ export function getDb(): DatabaseSync {
       created_at TEXT NOT NULL
     );
   `);
+
+  // Safe migration for existing databases created before email_status was added
+  const regCols = db
+    .prepare(`PRAGMA table_info(registrations)`)
+    .all() as Array<{ name: string }>;
+  if (!regCols.some((c) => c.name === "email_status")) {
+    db.exec(
+      `ALTER TABLE registrations ADD COLUMN email_status TEXT NOT NULL DEFAULT 'pending';`
+    );
+  }
 
   dbInstance = db;
   return db;
@@ -277,6 +289,16 @@ export function createRegistration(params: {
   );
 
   return getRegistrationByReference(params.paymentReference)!;
+}
+
+export function updateRegistrationEmailStatus(
+  accessToken: string,
+  emailStatus: "sent" | "not_configured" | "failed"
+): void {
+  const db = getDb();
+  db.prepare(
+    `UPDATE registrations SET email_status = ? WHERE access_token = ?`
+  ).run(emailStatus, accessToken);
 }
 
 export function logFunnelEvent(params: {

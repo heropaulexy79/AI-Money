@@ -6,7 +6,9 @@ import {
   getRegistrationByReference,
   logFunnelEvent,
   markPaymentVerified,
+  updateRegistrationEmailStatus,
 } from "@/lib/db";
+import { sendPlaybookEmail } from "@/lib/email";
 import {
   getPaystackSecretKey,
   isValidVerifiedPaystackData,
@@ -105,15 +107,31 @@ export async function POST(request: NextRequest) {
       accessToken,
     });
 
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
+      request.nextUrl.origin;
+
+    const emailResult = await sendPlaybookEmail({
+      to: registration.email,
+      fullName: registration.full_name,
+      paymentReference: payment.reference,
+      accessToken: registration.access_token,
+      siteUrl,
+    });
+
+    updateRegistrationEmailStatus(registration.access_token, emailResult.status);
+
     logFunnelEvent({
       eventName: "registration_completed_server",
       reference: payment.reference,
+      metadata: { emailStatus: emailResult.status },
     });
 
     return NextResponse.json(
       {
         success: true,
         accessToken: registration.access_token,
+        emailStatus: emailResult.status,
       },
       { status: 201 }
     );

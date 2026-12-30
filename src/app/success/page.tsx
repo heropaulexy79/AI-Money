@@ -49,6 +49,8 @@ async function SuccessPageContent({ searchParams }: SuccessPageProps) {
   }
 
   const whatsappInviteUrl = process.env.WHATSAPP_GROUP_INVITE_URL?.trim() || "";
+  const hasEbookDownload = Boolean(process.env.EBOOK_DOWNLOAD_URL?.trim());
+  const emailSent = registration.email_status === "sent";
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,rgba(255,197,47,0.14),transparent_55%),#061329] px-4 py-12 text-white">
@@ -73,14 +75,17 @@ async function SuccessPageContent({ searchParams }: SuccessPageProps) {
           Registration Confirmed
         </p>
 
-        <h1 className="mt-2 text-center text-2xl font-extrabold leading-tight text-white sm:text-3xl">
+        <h1 className="font-display mt-2 text-center text-3xl font-bold uppercase leading-tight text-white sm:text-4xl">
           WELCOME TO THE AI MONEY PLAYBOOK COMMUNITY!
         </h1>
 
         <p className="mt-3 text-center text-sm leading-relaxed text-[#B8C2D1] sm:text-base">
           Your registration is complete,{" "}
           <span className="font-bold text-white">{registration.full_name}</span>
-          . You&apos;re now ready to take your next step.
+          .{" "}
+          {emailSent
+            ? `We have sent your AI Money Playbook to ${registration.email}.`
+            : `Your copy is registered to ${registration.email}.`}
         </p>
 
         {/* Registration Confirmation Summary */}
@@ -92,6 +97,12 @@ async function SuccessPageContent({ searchParams }: SuccessPageProps) {
             </span>
           </div>
           <div className="flex items-center justify-between py-1">
+            <span className="text-[#B8C2D1]">Delivery Email</span>
+            <span className="font-semibold text-white">
+              {registration.email}
+            </span>
+          </div>
+          <div className="flex items-center justify-between py-1">
             <span className="text-[#B8C2D1]">Payment Ref</span>
             <span className="font-mono text-xs text-[#FFC52F]">
               {registration.payment_reference}
@@ -99,8 +110,19 @@ async function SuccessPageContent({ searchParams }: SuccessPageProps) {
           </div>
         </div>
 
-        {/* WhatsApp CTA */}
-        <div className="mt-7">
+        {/* Ebook Download + WhatsApp CTAs */}
+        <div className="mt-7 space-y-3">
+          {hasEbookDownload ? (
+            <a
+              href={`/api/ebook/download?token=${encodeURIComponent(
+                registration.access_token
+              )}`}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FFC52F] px-7 py-4 font-display text-lg font-bold uppercase tracking-wider text-[#061329] shadow-[0_14px_34px_-10px_rgba(255,197,47,0.5)] transition hover:bg-[#FFA51F]"
+            >
+              DOWNLOAD YOUR EBOOK NOW
+            </a>
+          ) : null}
+
           {whatsappInviteUrl ? (
             <WhatsAppCtaButton
               inviteUrl={whatsappInviteUrl}
@@ -125,15 +147,16 @@ async function SuccessPageContent({ searchParams }: SuccessPageProps) {
           <h2 className="text-sm font-bold text-white">What to do next:</h2>
           <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#B8C2D1] sm:text-sm">
             <li>
-              1. Tap the WhatsApp button above to join the official community
+              1. Check your email ({registration.email}) — including Spam or
+              Promotions — for your AI Money Playbook copy.
+            </li>
+            <li>
+              2. Tap the WhatsApp button above to join the official community
               group.
             </li>
             <li>
-              2. Save the group and pin it so you don&apos;t miss community
-              instructions and updates.
-            </li>
-            <li>
-              3. Read the pinned welcome instructions once you enter the group.
+              3. Save the group and read the pinned welcome instructions once
+              inside.
             </li>
           </ul>
         </div>

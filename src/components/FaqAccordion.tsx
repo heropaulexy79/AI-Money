@@ -30,12 +30,12 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: "How do I receive the guide?",
     answer:
-      "Complete your payment, fill in the registration form and follow the instructions to access the WhatsApp community.",
+      "After your ₦3,000 Paystack payment and quick registration, the ebook is sent to your email address and you receive access to join the WhatsApp community.",
   },
   {
     question: "What happens after payment?",
     answer:
-      "You will be directed to a registration form. After successfully completing registration, you will receive access to the WhatsApp group.",
+      "You will be directed to a short registration form to confirm your name, email, and WhatsApp number. Once completed, your ebook is sent to your email and you unlock the WhatsApp group invite.",
   },
 ];
 

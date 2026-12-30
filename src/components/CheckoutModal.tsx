@@ -116,7 +116,7 @@ export function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               AI Money Playbook for Dummies
             </p>
             <p className="text-xs text-[#B8C2D1]">
-              One-time payment • Registration + WhatsApp Community
+              One-time payment • Ebook sent to your email + WhatsApp community
             </p>
           </div>
           <span className="text-lg font-extrabold text-[#FFC52F]">₦3,000</span>
@@ -131,7 +131,8 @@ export function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               Email Address
             </label>
             <p className="mt-0.5 text-xs text-[#B8C2D1]">
-              Your payment receipt and registration link will be tied to this email.
+              Your payment receipt and AI Money Playbook ebook will be sent to
+              this email.
             </p>
             <input
               ref={inputRef}
