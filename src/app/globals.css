@@ -1,26 +1,85 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #061329;
+  --bg-secondary: #0a1c38;
+  --bg-elevated: #0e2547;
+  --accent-gold: #ffc52f;
+  --accent-amber: #ffaa18;
+  --text-main: #ffffff;
+  --text-muted: #b8c2d1;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-navy-950: #061329;
+  --color-navy-900: #0a1c38;
+  --color-navy-800: #0e2547;
+  --color-gold-400: #ffc52f;
+  --color-amber-500: #ffaa18;
+  --color-ink-muted: #b8c2d1;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: #061329;
+  color: #ffffff;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #061329;
+  color: #ffffff;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@keyframes bookFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotateY(-14deg) rotateX(4deg);
+  }
+  50% {
+    transform: translateY(-8px) rotateY(-11deg) rotateX(2deg);
+  }
+}
+
+@keyframes goldPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.book-3d-wrapper {
+  perspective: 1400px;
+}
+
+.book-3d {
+  transform-style: preserve-3d;
+  transform: rotateY(-14deg) rotateX(4deg);
+  animation: bookFloat 6s ease-in-out infinite;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-3d:hover {
+  transform: rotateY(-6deg) rotateX(2deg) scale(1.02);
+}
+
+.gold-divider-glow {
+  animation: goldPulse 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-3d {
+    animation: none;
+    transform: rotateY(-10deg) rotateX(2deg);
+  }
+  .gold-divider-glow {
+    animation: none;
+  }
 }
