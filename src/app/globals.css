@@ -2,20 +2,20 @@
 
 :root {
   --bg-primary: #061329;
-  --bg-secondary: #0a1c38;
-  --bg-elevated: #0e2547;
+  --bg-deep: #05070d;
+  --bg-rich: #0c2040;
   --accent-gold: #ffc52f;
-  --accent-amber: #ffaa18;
+  --accent-amber: #ffa51f;
   --text-main: #ffffff;
   --text-muted: #b8c2d1;
 }
 
 @theme inline {
   --color-navy-950: #061329;
-  --color-navy-900: #0a1c38;
-  --color-navy-800: #0e2547;
+  --color-deep-950: #05070d;
+  --color-rich-900: #0c2040;
   --color-gold-400: #ffc52f;
-  --color-amber-500: #ffaa18;
+  --color-amber-500: #ffa51f;
   --color-ink-muted: #b8c2d1;
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
@@ -23,62 +23,55 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #061329;
+  background-color: #05070d;
   color: #ffffff;
 }
 
 body {
-  background-color: #061329;
+  background-color: #05070d;
   color: #ffffff;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes bookFloat {
+@keyframes heroFloat {
   0%,
   100% {
-    transform: translateY(0px) rotateY(-14deg) rotateX(4deg);
+    transform: translateY(0px);
   }
   50% {
-    transform: translateY(-8px) rotateY(-11deg) rotateX(2deg);
+    transform: translateY(-10px);
   }
 }
 
-@keyframes goldPulse {
+@keyframes goldLineSweep {
   0%,
   100% {
-    opacity: 0.45;
+    opacity: 0.35;
+    transform: scaleX(0.96);
   }
   50% {
-    opacity: 0.85;
+    opacity: 0.9;
+    transform: scaleX(1);
   }
 }
 
-.book-3d-wrapper {
-  perspective: 1400px;
+.hero-book-float {
+  animation: heroFloat 6.5s ease-in-out infinite;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.book-3d {
-  transform-style: preserve-3d;
-  transform: rotateY(-14deg) rotateX(4deg);
-  animation: bookFloat 6s ease-in-out infinite;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.book-3d:hover {
-  transform: rotateY(-6deg) rotateX(2deg) scale(1.02);
+.hero-book-float:hover {
+  transform: translateY(-6px) scale(1.02);
 }
 
 .gold-divider-glow {
-  animation: goldPulse 4s ease-in-out infinite;
+  animation: goldLineSweep 4.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .book-3d {
-    animation: none;
-    transform: rotateY(-10deg) rotateX(2deg);
-  }
+  .hero-book-float,
   .gold-divider-glow {
     animation: none;
   }

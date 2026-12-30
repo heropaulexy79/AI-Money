@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { trackFunnelEvent } from "@/lib/analytics";
 import { BookMockup } from "./BookMockup";
@@ -8,97 +9,69 @@ import { FaqAccordion } from "./FaqAccordion";
 import { Reveal } from "./Reveal";
 import { StickyMobileCta } from "./StickyMobileCta";
 
-const OPPORTUNITY_CATEGORIES = [
+const OPPORTUNITY_STREAMS = [
   {
+    num: "01",
     title: "AI-Powered Content Creation",
-    description:
-      "Use modern AI tools to draft, edit, repurpose, and structure written, visual, and social media content faster.",
-    icon: (
-      <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
+    detail:
+      "Draft, edit, and repurpose written, visual, and social content faster without starting from a blank page.",
   },
   {
+    num: "02",
     title: "AI-Assisted Freelancing",
-    description:
-      "Deliver writing, research, administration, and client support services more efficiently using AI workflows.",
-    icon: (
-      <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <rect x="2" y="7" width="20" height="14" rx="2" />
-        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-      </svg>
-    ),
+    detail:
+      "Offer writing, research, admin, and client support services with higher speed and consistency.",
   },
   {
+    num: "03",
     title: "Business Automation",
-    description:
-      "Help small businesses streamline repetitive tasks, customer replies, and daily operations without complex code.",
-    icon: (
-      <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" strokeLinecap="round" />
-      </svg>
-    ),
+    detail:
+      "Help everyday businesses streamline repetitive workflows and customer communication without coding.",
   },
   {
+    num: "04",
     title: "AI-Powered Digital Products",
-    description:
-      "Organize useful knowledge, templates, and guides into digital resources people can purchase online.",
-    icon: (
-      <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" strokeLinecap="round" />
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-      </svg>
-    ),
+    detail:
+      "Package practical knowledge, templates, and guides into digital resources people can buy online.",
   },
   {
+    num: "05",
     title: "AI-Assisted Research & Productivity",
-    description:
-      "Summarize long documents, analyze market information, and organize ideas in a fraction of the usual time.",
-    icon: (
-      <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <circle cx="11" cy="11" r="8" />
-        <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
-      </svg>
-    ),
+    detail:
+      "Summarize long reports, analyze market trends, and organize ideas in a fraction of the usual time.",
   },
   {
-    title: "AI-Enhanced Marketing & Business Services",
-    description:
-      "Support brands with campaign ideas, product descriptions, ad angles, and customer communication.",
-    icon: (
-      <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M3 3v18h18" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M18 9l-5 5-4-4-3 3" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
+    num: "06",
+    title: "AI-Enhanced Marketing & Services",
+    detail:
+      "Support growing brands with campaign concepts, product copy, and structured customer messaging.",
   },
 ];
 
-const AUDIENCE_LIST = [
+const AUDIENCE_SEGMENTS = [
   {
-    label: "Students",
-    detail: "Who want to develop practical digital skills beyond the classroom.",
+    who: "Students",
+    line: "Who want to build relevant digital skills beyond the classroom.",
   },
   {
-    label: "Graduates",
-    detail: "Looking for new, relevant opportunities in a changing job market.",
+    who: "Graduates",
+    line: "Looking for practical new directions in a fast-changing job market.",
   },
   {
-    label: "Professionals",
-    detail: "Interested in building additional income streams alongside their work.",
+    who: "Young Professionals",
+    line: "Interested in exploring additional income streams alongside their work.",
   },
   {
-    label: "Entrepreneurs",
-    detail: "Who want to leverage AI to work smarter and serve customers better.",
+    who: "Entrepreneurs",
+    line: "Who want to leverage AI tools to work smarter and serve customers better.",
   },
   {
-    label: "Freelancers",
-    detail: "Who want to expand their services and deliver faster results.",
+    who: "Freelancers & Creators",
+    line: "Who want to expand their services and deliver faster results.",
   },
   {
-    label: "Beginners",
-    detail: "Who want to understand AI without learning programming first.",
+    who: "Complete Beginners",
+    line: "Who want to understand AI opportunities without learning programming first.",
   },
 ];
 
@@ -132,23 +105,21 @@ export function LandingFunnel() {
   }
 
   return (
-    <div className="min-h-screen bg-[#061329] text-white">
-      {/* Minimal Top Brand Bar */}
-      <header className="border-b border-white/10 bg-[#061329]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFC52F] text-xs font-extrabold text-[#061329]">
-              AI
-            </span>
-            <span className="text-sm font-extrabold tracking-wide text-white sm:text-base">
-              AI MONEY PLAYBOOK
+    <div className="min-h-screen bg-[#05070D] text-white">
+      {/* Minimal Campaign Top Bar — zero navigation distractions */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#05070D]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#FFC52F]" />
+            <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-white sm:text-sm">
+              AI Money Playbook
             </span>
           </div>
 
           <button
             type="button"
             onClick={() => handlePurchaseClick("header")}
-            className="rounded-lg border border-[#FFC52F]/50 bg-[#FFC52F]/10 px-3.5 py-2 text-xs font-bold text-[#FFC52F] transition hover:bg-[#FFC52F] hover:text-[#061329] sm:text-sm"
+            className="rounded-full bg-[#FFC52F] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-[#061329] transition hover:bg-[#FFA51F] sm:px-5"
           >
             Get Copy — ₦3,000
           </button>
@@ -156,211 +127,239 @@ export function LandingFunnel() {
       </header>
 
       <main className="pb-24 md:pb-0">
-        {/* SECTION 1: HERO — WIN THE FIRST FIVE SECONDS */}
-        <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_right,rgba(255,197,47,0.14),transparent_55%),linear-gradient(180deg,#061329_0%,#0A1C38_100%)] pt-8 pb-16 sm:pt-14 sm:pb-24">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
-            {/* Hero Copy */}
+        {/* ============================================================
+            SECTION 1: DRAMATIC ASYMMETRIC HERO
+        ============================================================ */}
+        <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_78%_30%,rgba(255,197,47,0.16),transparent_52%),radial-gradient(ellipse_at_15%_85%,rgba(12,32,64,0.65),transparent_55%),linear-gradient(180deg,#05070D_0%,#061329_100%)] pt-8 pb-16 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+            {/* Left Editorial Copy */}
             <div className="lg:col-span-7">
-              <p className="inline-flex items-center gap-2 rounded-full border border-[#FFC52F]/35 bg-[#FFC52F]/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#FFC52F] sm:text-xs">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#FFC52F]" />
-                2027 IS CLOSER THAN YOU THINK. ARE YOU PREPARED?
-              </p>
-
-              <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                NEVER GO BROKE IN{" "}
-                <span className="text-[#FFC52F]">2027.</span>
-              </h1>
-
-              <p className="mt-4 text-lg font-bold leading-snug text-[#FFAA18] sm:text-2xl">
-                Discover Practical Ways to Turn AI Skills Into Income
-                Opportunities.
-              </p>
-
-              {/* Mobile-first compact product visual above CTA on small screens */}
-              <div className="my-7 flex justify-center lg:hidden">
-                <BookMockup size="compact" />
-              </div>
-
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#B8C2D1] sm:text-lg">
-                AI is changing how people work, create, sell and earn. Discover
-                practical ways to use today&apos;s AI tools, identify
-                opportunities and start building valuable skills, even if you
-                have never written a line of code.
-              </p>
-
-              <div className="mt-5 inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-[#061329]/70 px-4 py-2.5">
-                <svg
-                  className="h-5 w-5 shrink-0 text-[#FFC52F]"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <path
-                    d="M20 6L9 17l-5-5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-white sm:text-sm">
+              <div className="inline-flex items-center gap-2.5 border-l-2 border-[#FFC52F] pl-3.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#FFC52F] sm:text-xs">
                   NO CODING REQUIRED TO GET STARTED.
                 </span>
               </div>
 
-              <div ref={heroCtaRef} className="mt-7 space-y-3">
-                <p className="text-sm font-semibold text-[#B8C2D1]">
-                  Get Your Copy for Just{" "}
-                  <span className="text-xl font-extrabold text-[#FFC52F]">
-                    ₦3,000.
-                  </span>
-                </p>
+              <h1 className="mt-5 text-[36px] font-extrabold leading-[1.03] tracking-[-0.03em] text-white sm:text-5xl lg:text-[62px]">
+                WHAT IF <span className="text-[#FFC52F]">₦3,000</span> COULD
+                CHANGE HOW YOU APPROACH MONEY IN{" "}
+                <span className="text-[#FFA51F]">2027?</span>
+              </h1>
 
+              {/* Mobile-first Book Presentation */}
+              <div className="my-7 flex justify-center lg:hidden">
+                <BookMockup size="compact" priority />
+              </div>
+
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#B8C2D1] sm:text-lg lg:text-xl">
+                Discover practical ways to use AI tools, develop valuable skills
+                and explore new income opportunities, even if you have never
+                written a line of code.
+              </p>
+
+              {/* Price & Primary CTA Lockup */}
+              <div
+                ref={heroCtaRef}
+                className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
+              >
                 <button
                   type="button"
                   onClick={() => handlePurchaseClick("hero")}
-                  className="w-full rounded-2xl bg-[#FFC52F] px-7 py-4 text-base font-extrabold tracking-wide text-[#061329] shadow-[0_16px_40px_-10px_rgba(255,197,47,0.55)] transition hover:bg-[#FFAA18] active:scale-[0.99] sm:w-auto sm:px-9 sm:py-5 sm:text-lg"
+                  className="group relative inline-flex w-full items-center justify-center gap-3 rounded-xl bg-[#FFC52F] px-8 py-4.5 text-base font-extrabold uppercase tracking-wide text-[#061329] shadow-[0_20px_45px_-12px_rgba(255,197,47,0.55)] transition hover:bg-[#FFA51F] active:scale-[0.99] sm:w-auto sm:px-9 sm:py-5"
                 >
-                  GET THE AI MONEY PLAYBOOK — ₦3,000
+                  GET YOUR AI MONEY PLAYBOOK
+                  <svg
+                    className="h-5 w-5 transition-transform group-hover:translate-x-1"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                  >
+                    <path
+                      d="M5 12h14M13 5l7 7-7 7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </button>
 
-                <p className="text-xs text-[#B8C2D1] sm:text-sm">
-                  One-time payment. Instant access to the registration process.
-                </p>
+                <div className="flex items-baseline gap-2.5 sm:flex-col sm:gap-0.5">
+                  <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#B8C2D1]">
+                    JUST
+                  </span>
+                  <span className="text-3xl font-extrabold tracking-tight text-[#FFC52F] sm:text-4xl">
+                    ₦3,000
+                  </span>
+                </div>
               </div>
+
+              <p className="mt-4 text-xs text-[#B8C2D1] sm:text-sm">
+                One-time payment. Instant access to registration &amp; WhatsApp
+                community.
+              </p>
             </div>
 
-            {/* Desktop 3D Book Mockup */}
+            {/* Right Desktop 3D Book Showcase */}
             <div className="hidden justify-center lg:col-span-5 lg:flex">
-              <BookMockup size="hero" />
+              <BookMockup size="hero" priority />
             </div>
           </div>
 
-          {/* Animated gold accent line */}
           <div
             aria-hidden="true"
-            className="gold-divider-glow mx-auto mt-14 h-px max-w-5xl bg-gradient-to-r from-transparent via-[#FFC52F]/60 to-transparent"
+            className="gold-divider-glow mx-auto mt-16 h-px max-w-6xl bg-gradient-to-r from-transparent via-[#FFC52F]/60 to-transparent"
           />
         </section>
 
-        {/* SECTION 2: THE PROBLEM — CREATE RECOGNITION */}
-        <section className="bg-[#061329] py-16 sm:py-24">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6">
-            <Reveal>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFC52F]">
-                The Reality Right Now
-              </p>
-              <h2 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
-                THE WORLD IS CHANGING. YOUR INCOME STRATEGY SHOULD TOO.
-              </h2>
-              <p className="mt-5 max-w-3xl text-base leading-relaxed text-[#B8C2D1] sm:text-lg">
-                Artificial Intelligence is transforming how businesses operate and
-                how people create value. Some people are already learning to use
-                these tools to work smarter, offer services, create content and
-                solve business problems. Meanwhile, many people are still
-                watching from the sidelines because they don&apos;t know where
-                to begin.
-              </p>
-            </Reveal>
+        {/* ============================================================
+            SECTION 2: SPLIT-SCREEN VISUAL STORY — THE PROBLEM
+        ============================================================ */}
+        <section className="bg-[#061329] py-16 sm:py-24 lg:py-28">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
+            {/* Editorial Human + AI Photography */}
+            <div className="lg:col-span-5">
+              <Reveal>
+                <div className="relative overflow-hidden rounded-2xl shadow-[0_30px_70px_-20px_rgba(0,0,0,0.85)] ring-1 ring-white/10">
+                  <Image
+                    src="/2.jpeg"
+                    alt="Young Nigerian professional exploring AI income opportunities on a laptop"
+                    width={960}
+                    height={1440}
+                    className="h-auto w-full object-cover"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061329] via-transparent to-transparent opacity-70"
+                  />
+                </div>
+              </Reveal>
+            </div>
 
-            {/* Editorial contrast timeline instead of 4 generic boxes */}
-            <div className="mt-10 border-l-2 border-[#FFC52F]/35 pl-6 sm:pl-8">
-              <div className="space-y-7">
+            {/* Editorial Problem Narrative */}
+            <div className="lg:col-span-7">
+              <Reveal>
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFC52F]">
+                  Chapter 01 — The Shift
+                </p>
+                <h2 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl">
+                  THE WORLD IS CHANGING. YOUR INCOME STRATEGY SHOULD TOO.
+                </h2>
+                <p className="mt-5 text-base leading-relaxed text-[#B8C2D1] sm:text-lg">
+                  Artificial Intelligence is transforming how businesses operate
+                  and how people create value. Some people are already using
+                  these tools to work smarter, offer services, and solve real
+                  problems — while many others are stuck watching from the
+                  sidelines.
+                </p>
+              </Reveal>
+
+              <div className="mt-8 divide-y divide-white/10 border-y border-white/10">
                 {[
-                  "You keep hearing about AI but don't know how to turn it into an opportunity.",
-                  "You want to develop a valuable skill but don't know which direction to take.",
-                  "You see people discussing AI income but struggle to separate practical opportunities from hype.",
-                  "You want to explore new income streams without spending a fortune learning where to start.",
-                ].map((point, index) => (
-                  <Reveal key={point} delayMs={index * 70}>
-                    <div className="relative">
-                      <span
-                        aria-hidden="true"
-                        className="absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 border-[#061329] bg-[#FFC52F] sm:-left-[39px]"
-                      />
-                      <p className="text-base font-medium leading-relaxed text-white sm:text-lg">
-                        {point}
+                  "You keep hearing about AI, but don't know how to turn it into a practical opportunity.",
+                  "You want to develop a valuable digital skill, but don't know which direction to take.",
+                  "You see people talking about AI income, yet struggle to separate real skills from online hype.",
+                  "You want to explore new income streams without spending a fortune just to get started.",
+                ].map((statement, i) => (
+                  <Reveal key={statement} delayMs={i * 60}>
+                    <div className="flex items-start gap-4 py-4">
+                      <span className="mt-0.5 font-mono text-xs font-bold text-[#FFC52F]">
+                        0{i + 1}
+                      </span>
+                      <p className="text-sm font-medium leading-relaxed text-white sm:text-base">
+                        {statement}
                       </p>
                     </div>
                   </Reveal>
                 ))}
               </div>
-            </div>
 
-            <Reveal delayMs={150}>
-              <div className="mt-10 rounded-2xl border border-[#FFC52F]/25 bg-[#0A1C38] p-6 sm:p-8">
-                <p className="text-lg font-bold leading-relaxed text-white sm:text-xl">
+              <Reveal delayMs={140}>
+                <p className="mt-7 border-l-2 border-[#FFC52F] pl-4 text-lg font-bold leading-snug text-white sm:text-xl">
                   You don&apos;t have to understand everything about AI before
-                  you take your first step.{" "}
+                  taking your first step.{" "}
                   <span className="text-[#FFC52F]">
                     You just need a practical starting point.
                   </span>
                 </p>
-              </div>
-            </Reveal>
+              </Reveal>
+            </div>
           </div>
         </section>
 
-        {/* SECTION 3: THE OPPORTUNITY — BUILD DESIRE */}
-        <section className="bg-[#0A1C38] py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {/* ============================================================
+            SECTION 3: THE OPPORTUNITY — EDITORIAL INDEX MATRIX
+        ============================================================ */}
+        <section className="bg-[#05070D] py-16 sm:py-24 lg:py-28">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Reveal>
-              <div className="max-w-3xl">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFC52F]">
-                  Where AI Creates Value
-                </p>
-                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
-                  AI IS MORE THAN A TECHNOLOGY TREND. IT IS A NEW OPPORTUNITY TO
-                  CREATE VALUE.
-                </h2>
-                <p className="mt-4 text-base leading-relaxed text-[#B8C2D1] sm:text-lg">
-                  Across industries, people are exploring different ways to
-                  apply AI tools depending on their interests, existing skills,
-                  and willingness to learn:
+              <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+                <div className="lg:col-span-8">
+                  <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFC52F]">
+                    Chapter 02 — The Opportunity
+                  </p>
+                  <h2 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl">
+                    AI IS MORE THAN A TECHNOLOGY TREND. IT IS A NEW WAY TO
+                    CREATE VALUE.
+                  </h2>
+                </div>
+                <p className="text-sm leading-relaxed text-[#B8C2D1] sm:text-base lg:col-span-4">
+                  Depending on your interests, existing skills, and willingness
+                  to learn, here are real areas people explore with AI tools:
                 </p>
               </div>
             </Reveal>
 
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {OPPORTUNITY_CATEGORIES.map((item, idx) => (
-                <Reveal key={item.title} delayMs={idx * 60}>
-                  <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-[#061329] p-6 transition hover:border-[#FFC52F]/40">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFC52F]/15 text-[#FFC52F]">
-                      {item.icon}
-                    </div>
-                    <h3 className="mt-4 text-lg font-bold text-white">
+            <div className="mt-12 grid gap-x-10 gap-y-8 border-t border-white/10 pt-10 md:grid-cols-2 lg:grid-cols-3">
+              {OPPORTUNITY_STREAMS.map((item, idx) => (
+                <Reveal key={item.num} delayMs={idx * 50}>
+                  <div className="group border-b border-white/10 pb-7 transition-colors hover:border-[#FFC52F]/60">
+                    <span className="font-mono text-2xl font-extrabold text-[#FFC52F] transition-colors group-hover:text-[#FFA51F]">
+                      {item.num}
+                    </span>
+                    <h3 className="mt-3 text-xl font-bold text-white">
                       {item.title}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#B8C2D1]">
-                      {item.description}
+                      {item.detail}
                     </p>
                   </div>
                 </Reveal>
               ))}
             </div>
 
-            <p className="mt-6 text-xs text-[#B8C2D1]">
-              Note: These categories illustrate broad areas of the AI economy
-              that individuals explore based on their interests, effort, and
-              market demand.
+            <p className="mt-6 text-xs text-[#64748B]">
+              These categories illustrate areas of the AI economy that
+              individuals explore based on their effort, skills, and market
+              demand.
             </p>
           </div>
         </section>
 
-        {/* SECTION 4: INTRODUCE THE PRODUCT */}
-        <section className="bg-[#061329] py-16 sm:py-24">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
-            <div className="flex justify-center lg:col-span-5">
+        {/* ============================================================
+            SECTION 4: PRODUCT SHOWCASE ("KNOWLEDGE IS YOUR NEXT ASSET")
+        ============================================================ */}
+        <section className="relative overflow-hidden bg-[linear-gradient(180deg,#0C2040_0%,#061329_100%)] py-16 sm:py-24 lg:py-28">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
+            <div className="lg:col-span-6">
               <Reveal>
-                <BookMockup size="showcase" />
+                <div className="overflow-hidden rounded-2xl shadow-[0_32px_80px_-20px_rgba(0,0,0,0.85)] ring-1 ring-[#FFC52F]/25">
+                  <Image
+                    src="/3.jpeg"
+                    alt="Knowledge Is Your Next Asset — AI Money Playbook on laptop, tablet, and phone"
+                    width={1024}
+                    height={1024}
+                    className="h-auto w-full object-cover"
+                  />
+                </div>
               </Reveal>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <Reveal>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFC52F]">
-                  The Guide
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFC52F]">
+                  Chapter 03 — The Playbook
                 </p>
-                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
+                <h2 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl">
                   MEET YOUR STARTING POINT: THE AI MONEY PLAYBOOK.
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-[#B8C2D1] sm:text-lg">
@@ -376,8 +375,8 @@ export function LandingFunnel() {
                     "Explore tools that can help you work smarter.",
                     "Learn where beginners can start.",
                     "Develop a better understanding of the evolving AI economy.",
-                  ].map((bullet) => (
-                    <li key={bullet} className="flex items-start gap-3">
+                  ].map((point) => (
+                    <li key={point} className="flex items-start gap-3">
                       <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FFC52F] text-[#061329]">
                         <svg
                           className="h-3.5 w-3.5"
@@ -394,7 +393,7 @@ export function LandingFunnel() {
                         </svg>
                       </span>
                       <span className="text-base font-medium text-white">
-                        {bullet}
+                        {point}
                       </span>
                     </li>
                   ))}
@@ -403,10 +402,10 @@ export function LandingFunnel() {
                 <div className="mt-8">
                   <button
                     type="button"
-                    onClick={() => handlePurchaseClick("product_intro")}
-                    className="w-full rounded-2xl bg-[#FFC52F] px-7 py-4 text-base font-extrabold text-[#061329] shadow-[0_14px_32px_-10px_rgba(255,197,47,0.45)] transition hover:bg-[#FFAA18] sm:w-auto"
+                    onClick={() => handlePurchaseClick("product_showcase")}
+                    className="w-full rounded-xl bg-[#FFC52F] px-8 py-4 text-base font-extrabold uppercase tracking-wide text-[#061329] shadow-[0_16px_40px_-10px_rgba(255,197,47,0.5)] transition hover:bg-[#FFA51F] sm:w-auto"
                   >
-                    GET THE PLAYBOOK FOR ₦3,000
+                    GET YOUR AI MONEY PLAYBOOK — ₦3,000
                   </button>
                 </div>
               </Reveal>
@@ -414,55 +413,144 @@ export function LandingFunnel() {
           </div>
         </section>
 
-        {/* SECTION 5: WHO IS THIS FOR? */}
-        <section className="bg-[#0A1C38] py-16 sm:py-24">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6">
-            <Reveal>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFC52F]">
-                Built for Beginners &amp; Action-Takers
-              </p>
-              <h2 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
-                THIS PLAYBOOK IS FOR YOU IF...
-              </h2>
-            </Reveal>
+        {/* ============================================================
+            SECTION 5: WHO IS THIS FOR? (TYPOGRAPHIC SPLIT)
+        ============================================================ */}
+        <section className="bg-[#061329] py-16 sm:py-24">
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
+            <div className="lg:col-span-5">
+              <Reveal>
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFC52F]">
+                  Built For Action-Takers
+                </p>
+                <h2 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.02em] text-white sm:text-4xl">
+                  THIS PLAYBOOK IS FOR YOU IF...
+                </h2>
+                <p className="mt-5 text-base font-semibold leading-relaxed text-[#FFA51F]">
+                  You do not need to be a programmer, AI engineer or technology
+                  expert to begin exploring AI opportunities.
+                </p>
+              </Reveal>
+            </div>
 
-            <div className="mt-9 grid gap-4 sm:grid-cols-2">
-              {AUDIENCE_LIST.map((audience, idx) => (
-                <Reveal key={audience.label} delayMs={idx * 50}>
-                  <div className="flex items-start gap-4 rounded-2xl border border-white/10 bg-[#061329]/90 p-5">
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFC52F]/15 text-sm font-extrabold text-[#FFC52F]">
-                      {idx + 1}
+            <div className="divide-y divide-white/10 border-t border-white/10 lg:col-span-7 lg:border-t-0">
+              {AUDIENCE_SEGMENTS.map((seg, idx) => (
+                <Reveal key={seg.who} delayMs={idx * 45}>
+                  <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                    <span className="text-lg font-extrabold text-white">
+                      {seg.who}
                     </span>
-                    <div>
-                      <h3 className="text-base font-bold text-white">
-                        {audience.label}
-                      </h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[#B8C2D1]">
-                        {audience.detail}
-                      </p>
-                    </div>
+                    <span className="text-sm text-[#B8C2D1] sm:text-right sm:text-base">
+                      {seg.line}
+                    </span>
                   </div>
                 </Reveal>
               ))}
             </div>
-
-            <Reveal delayMs={150}>
-              <p className="mt-8 text-center text-base font-semibold text-[#FFAA18] sm:text-lg">
-                You do not need to be a programmer, AI engineer or technology
-                expert to begin exploring AI opportunities.
-              </p>
-            </Reveal>
           </div>
         </section>
 
-        {/* SECTION 6: ADDRESS OBJECTIONS */}
-        <section id="faq" className="bg-[#061329] py-16 sm:py-24">
+        {/* ============================================================
+            SECTION 6: THE ICONIC BURGER COMPARISON
+        ============================================================ */}
+        <section className="relative overflow-hidden bg-[radial-gradient(circle_at_center,rgba(255,197,47,0.12),transparent_60%),#05070D] py-16 sm:py-24 lg:py-28">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Reveal>
+              <div className="mx-auto max-w-4xl text-center">
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFC52F]">
+                  Put ₦3,000 In Perspective
+                </p>
+                <h2 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl">
+                  A BURGER TODAY OR AN EDUCATIONAL RESOURCE FOR TOMORROW&apos;S
+                  OPPORTUNITIES?
+                </h2>
+              </div>
+            </Reveal>
+
+            <div className="mt-12 grid items-center gap-10 lg:grid-cols-12">
+              {/* Supplied Advertising Campaign Graphic */}
+              <div className="lg:col-span-6">
+                <Reveal>
+                  <div className="overflow-hidden rounded-2xl shadow-[0_30px_70px_-15px_rgba(0,0,0,0.9)] ring-1 ring-[#FFC52F]/30">
+                    <Image
+                      src="/1.jpeg"
+                      alt="A Burger Today (₦3,000) vs Never Go Broke in 2027 AI Money Playbook (₦3,000)"
+                      width={1024}
+                      height={1024}
+                      className="h-auto w-full object-cover"
+                    />
+                  </div>
+                </Reveal>
+              </div>
+
+              {/* Clean High-Contrast Comparison & Offer */}
+              <div className="space-y-5 lg:col-span-6">
+                <Reveal>
+                  <div className="border-l-2 border-white/25 bg-[#061329]/70 p-6">
+                    <div className="flex items-baseline justify-between">
+                      <h3 className="text-xl font-extrabold text-white">
+                        A Burger Today.
+                      </h3>
+                      <span className="text-xl font-extrabold text-[#B8C2D1]">
+                        ₦3,000
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm text-[#B8C2D1] sm:text-base">
+                      An experience that lasts a few minutes.
+                    </p>
+                  </div>
+                </Reveal>
+
+                <Reveal delayMs={80}>
+                  <div className="border-l-4 border-[#FFC52F] bg-[#0C2040] p-6 shadow-[0_20px_50px_-15px_rgba(255,197,47,0.2)]">
+                    <div className="flex items-baseline justify-between">
+                      <h3 className="text-xl font-extrabold text-white">
+                        The AI Money Playbook.
+                      </h3>
+                      <span className="text-2xl font-extrabold text-[#FFC52F]">
+                        ₦3,000
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm font-medium text-white sm:text-base">
+                      An educational resource you can revisit as you explore AI
+                      opportunities.
+                    </p>
+                  </div>
+                </Reveal>
+
+                <Reveal delayMs={140}>
+                  <div className="pt-4">
+                    <p className="text-sm font-extrabold uppercase tracking-[0.16em] text-[#FFC52F]">
+                      YOUR COPY FOR JUST ₦3,000.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handlePurchaseClick("burger_anchor")}
+                      className="mt-3 w-full rounded-xl bg-[#FFC52F] px-8 py-4.5 text-base font-extrabold uppercase tracking-wide text-[#061329] shadow-[0_18px_40px_-10px_rgba(255,197,47,0.55)] transition hover:bg-[#FFA51F] active:scale-[0.99]"
+                    >
+                      YES! I WANT THE AI MONEY PLAYBOOK
+                    </button>
+                    <p className="mt-3 text-xs text-[#B8C2D1]">
+                      One-time payment. No subscription. Instant registration
+                      access.
+                    </p>
+                  </div>
+                </Reveal>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================
+            SECTION 7: ADDRESS OBJECTIONS (FAQ)
+        ============================================================ */}
+        <section id="faq" className="bg-[#0C2040] py-16 sm:py-24">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <Reveal>
-              <p className="text-center text-xs font-bold uppercase tracking-[0.18em] text-[#FFC52F]">
-                Clear Answers
+              <p className="text-center text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFC52F]">
+                Questions Answered
               </p>
-              <h2 className="mt-3 text-center text-3xl font-extrabold text-white sm:text-4xl">
+              <h2 className="mt-3 text-center text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl">
                 YOU MAY BE WONDERING...
               </h2>
             </Reveal>
@@ -473,98 +561,23 @@ export function LandingFunnel() {
           </div>
         </section>
 
-        {/* SECTION 7: PRICE ANCHORING AND FINAL OFFER */}
-        <section className="bg-[linear-gradient(180deg,#0A1C38_0%,#061329_100%)] py-16 sm:py-24">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6">
-            <Reveal>
-              <div className="mx-auto max-w-3xl text-center">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFC52F]">
-                  Simple Perspective
-                </p>
-                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
-                  A BURGER TODAY OR A SKILLSET THAT COULD OPEN NEW OPPORTUNITIES
-                  TOMORROW?
-                </h2>
-              </div>
-            </Reveal>
-
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              {/* Left: Burger */}
-              <Reveal>
-                <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#061329]/80 p-7 text-center sm:p-8">
-                  <div>
-                    <span className="inline-block rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-[#B8C2D1]">
-                      Short-Term Spend
-                    </span>
-                    <h3 className="mt-4 text-2xl font-extrabold text-white">
-                      A Burger Today.
-                    </h3>
-                    <p className="mt-2 text-3xl font-extrabold text-[#B8C2D1]">
-                      ₦3,000.
-                    </p>
-                  </div>
-                  <p className="mt-6 text-base text-[#B8C2D1]">
-                    An experience that lasts a few minutes.
-                  </p>
-                </div>
-              </Reveal>
-
-              {/* Right: Playbook */}
-              <Reveal delayMs={80}>
-                <div className="flex h-full flex-col justify-between rounded-2xl border-2 border-[#FFC52F] bg-[#0D2344] p-7 text-center shadow-[0_24px_60px_-20px_rgba(255,197,47,0.3)] sm:p-8">
-                  <div>
-                    <span className="inline-block rounded-full bg-[#FFC52F] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#061329]">
-                      Educational Investment
-                    </span>
-                    <h3 className="mt-4 text-2xl font-extrabold text-white">
-                      The AI Money Playbook.
-                    </h3>
-                    <p className="mt-2 text-3xl font-extrabold text-[#FFC52F]">
-                      ₦3,000.
-                    </p>
-                  </div>
-                  <p className="mt-6 text-base font-medium text-white">
-                    An educational resource you can revisit as you explore AI
-                    opportunities.
-                  </p>
-                </div>
-              </Reveal>
-            </div>
-
-            <Reveal delayMs={120}>
-              <div className="mt-10 rounded-3xl border border-[#FFC52F]/35 bg-[#0A1C38] p-7 text-center sm:p-10">
-                <p className="text-sm font-extrabold uppercase tracking-[0.16em] text-[#FFC52F]">
-                  YOUR COPY FOR JUST ₦3,000.
-                </p>
-                <div className="mt-5 flex justify-center">
-                  <button
-                    type="button"
-                    onClick={() => handlePurchaseClick("price_anchor")}
-                    className="w-full rounded-2xl bg-[#FFC52F] px-8 py-4 text-base font-extrabold text-[#061329] shadow-[0_16px_40px_-10px_rgba(255,197,47,0.55)] transition hover:bg-[#FFAA18] active:scale-[0.99] sm:w-auto sm:px-10 sm:py-5 sm:text-lg"
-                  >
-                    YES! I WANT THE AI MONEY PLAYBOOK.
-                  </button>
-                </div>
-                <p className="mt-3 text-xs text-[#B8C2D1] sm:text-sm">
-                  One-time payment. No subscription.
-                </p>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* SECTION 8: FINAL CTA */}
-        <section className="border-t border-white/10 bg-[#061329] py-16 sm:py-24">
-          <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 sm:px-6 md:grid-cols-12">
+        {/* ============================================================
+            SECTION 8: FINAL CINEMATIC CTA
+        ============================================================ */}
+        <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_bottom,rgba(255,197,47,0.16),transparent_60%),#05070D] py-16 sm:py-24 lg:py-28">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 md:grid-cols-12 lg:px-8">
             <div className="flex justify-center md:col-span-5">
               <Reveal>
-                <BookMockup size="compact" />
+                <BookMockup size="showcase" />
               </Reveal>
             </div>
 
             <div className="text-center md:col-span-7 md:text-left">
               <Reveal>
-                <h2 className="text-3xl font-extrabold leading-tight text-white sm:text-4xl">
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFC52F]">
+                  Your Next Step
+                </p>
+                <h2 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl">
                   DON&apos;T JUST WATCH THE AI REVOLUTION. LEARN HOW TO
                   PARTICIPATE.
                 </h2>
@@ -573,17 +586,17 @@ export function LandingFunnel() {
                   and discover new opportunities.
                 </p>
 
-                <div className="mt-7">
+                <div className="mt-8">
                   <button
                     type="button"
                     onClick={() => handlePurchaseClick("final_cta")}
-                    className="w-full rounded-2xl bg-[#FFC52F] px-8 py-4 text-base font-extrabold text-[#061329] shadow-[0_16px_40px_-10px_rgba(255,197,47,0.5)] transition hover:bg-[#FFAA18] active:scale-[0.99] sm:w-auto sm:px-10 sm:py-5 sm:text-lg"
+                    className="w-full rounded-xl bg-[#FFC52F] px-9 py-4.5 text-base font-extrabold uppercase tracking-wide text-[#061329] shadow-[0_18px_45px_-10px_rgba(255,197,47,0.55)] transition hover:bg-[#FFA51F] active:scale-[0.99] sm:w-auto sm:py-5"
                   >
-                    GET STARTED FOR ₦3,000.
+                    GET YOUR AI MONEY PLAYBOOK — ₦3,000
                   </button>
                   <p className="mt-3 text-xs text-[#B8C2D1]">
-                    Instant access to registration &amp; WhatsApp community after
-                    payment.
+                    One-time payment • Protected by Paystack • Instant access to
+                    community registration
                   </p>
                 </div>
               </Reveal>
@@ -592,10 +605,10 @@ export function LandingFunnel() {
         </section>
       </main>
 
-      {/* Clean Footer */}
-      <footer className="border-t border-white/10 bg-[#040D1D] px-4 py-10 pb-28 text-center text-xs text-[#B8C2D1] sm:px-6 md:pb-10">
+      {/* Clean Editorial Footer */}
+      <footer className="border-t border-white/10 bg-[#05070D] px-4 py-10 pb-28 text-center text-xs text-[#B8C2D1] sm:px-6 md:pb-10">
         <div className="mx-auto max-w-4xl space-y-3">
-          <p className="font-bold text-white">
+          <p className="font-extrabold uppercase tracking-[0.14em] text-white">
             AI Money Playbook for Dummies — Never Go Broke in 2027
           </p>
           <p className="leading-relaxed">
@@ -623,4 +636,3 @@ export function LandingFunnel() {
     </div>
   );
 }
-
